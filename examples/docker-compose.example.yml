@@ -1,0 +1,46 @@
+# Example only. install.sh generates the real file with random passwords.
+# Replace every CHANGE_ME value and keep the real file mode 600.
+services:
+  panel:
+    image: ghcr.io/pterodactyl/panel:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      APP_URL: "https://panel.example.com"
+      APP_NAME: "My Panel"
+      APP_LOCALE: "en"
+      TRUSTED_PROXIES: "*"
+      RECAPTCHA_ENABLED: "false"
+      DB_HOST: "database"
+      DB_DATABASE: "panel"
+      DB_USERNAME: "pterodactyl"
+      DB_PASSWORD: "CHANGE_ME"
+      CACHE_DRIVER: "redis"
+      SESSION_DRIVER: "redis"
+      QUEUE_CONNECTION: "redis"
+      REDIS_HOST: "cache"
+      REDIS_PASSWORD: "CHANGE_ME"
+    volumes:
+      - panel-var:/app/var
+      - panel-logs:/app/storage/logs
+    depends_on: [database, cache]
+  database:
+    image: mariadb:11
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: "panel"
+      MYSQL_USER: "pterodactyl"
+      MYSQL_PASSWORD: "CHANGE_ME"
+      MYSQL_ROOT_PASSWORD: "CHANGE_ME"
+    volumes:
+      - panel-db:/var/lib/mysql
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --requirepass "CHANGE_ME"
+volumes:
+  panel-var:
+  panel-logs:
+  panel-db:

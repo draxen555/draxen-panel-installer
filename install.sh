@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# draxen panel installer
+# Generic panel installer (your name, your domain)
 # Interactive installer: stock Pterodactyl Panel + ABGameTheme + Wings,
-# Cloudflare Tunnel, playit, and draxen branding. No secrets are committed:
+# Cloudflare Tunnel, playit, and optional branding. No secrets are committed:
 # every password is generated on your machine and stored in local files
 # with mode 600. Read README.md before running this on a real server.
 set -euo pipefail
@@ -10,21 +10,47 @@ say() { printf "\n== %s ==\n" "$*"; }
 ask() { local var=$1 prompt=$2 def=${3:-}; local val; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " val; val=${val:-$def}; else read -r -p "$prompt: " val; fi; printf -v "$var" "%s" "$val"; }
 ask_yn() { local var=$1 prompt=$2 def=${3:-y}; local val; read -r -p "$prompt [y/n, default $def]: " val; val=${val:-$def}; case "$val" in y|Y|yes|YES) printf -v "$var" yes;; *) printf -v "$var" no;; esac; }
 
-say "draxen panel installer"
+
+echo "Choose installer language / Pilih bahasa installer:"
+echo "  1) English"
+echo "  2) Bahasa Indonesia"
+read -r -p "Language / Bahasa [1]: " LANG_CHOICE
+case "${LANG_CHOICE:-1}" in 2|id|ID|indonesia) INSTALLER_LANG=id;; *) INSTALLER_LANG=en;; esac
+if [ "$INSTALLER_LANG" = id ]; then
+  T_WELCOME="Installer panel generik"
+  T_PANEL_DOMAIN="Domain panel kamu"
+  T_WINGS_DOMAIN="Domain Wings kamu"
+  T_MC_DOMAIN="Domain Minecraft (opsional, untuk dokumentasi)"
+  T_ADMIN_USER="Username admin"
+  T_ADMIN_EMAIL="Email admin"
+  T_APP_NAME="Nama panel yang ditampilkan"
+  T_TUNNEL="Nama Cloudflare Tunnel"
+else
+  T_WELCOME="Generic panel installer"
+  T_PANEL_DOMAIN="Your panel domain"
+  T_WINGS_DOMAIN="Your Wings domain"
+  T_MC_DOMAIN="Minecraft domain (optional, for documentation)"
+  T_ADMIN_USER="Admin username"
+  T_ADMIN_EMAIL="Admin email"
+  T_APP_NAME="Panel display name"
+  T_TUNNEL="Cloudflare Tunnel name"
+fi
+say "$T_WELCOME"
 echo "This installs a stock Pterodactyl Panel (Docker Compose), the"
 echo "open-source ABGameTheme, Wings, and optional Cloudflare Tunnel and"
 echo "playit agents. Answer the questions first; nothing is installed"
 echo "until you confirm the summary at the end of the questions."
 
-ask PANEL_DOMAIN "Panel domain" "panel.example.com"
-ask WINGS_DOMAIN "Wings domain" "wings.example.com"
-ask MC_DOMAIN "Minecraft domain (optional, for documentation)" "mc.example.com"
-ask ADMIN_USER "Admin username" "draxen"
-ask ADMIN_EMAIL "Admin email" "admin@example.com"
-ask APP_NAME "Panel display name" "draxen"
+ask PANEL_DOMAIN "$T_PANEL_DOMAIN" "panel.example.com"
+ask WINGS_DOMAIN "$T_WINGS_DOMAIN" "wings.example.com"
+ask MC_DOMAIN "$T_MC_DOMAIN" "mc.example.com"
+ask ADMIN_USER "$T_ADMIN_USER" "admin"
+ask ADMIN_EMAIL "$T_ADMIN_EMAIL" "admin@example.com"
+ask APP_NAME "$T_APP_NAME" "My Panel"
+ask TUNNEL_NAME "$T_TUNNEL" "mypanel"
 ask TIMEZONE "Timezone" "Asia/Jakarta"
 ask_yn INSTALL_THEME "Install ABGameTheme (GPL-3.0)?" y
-ask_yn INSTALL_BRANDING "Apply draxen branding (logo, footer, title)?" y
+ask_yn INSTALL_BRANDING "Apply optional branding (your logo, footer, title)?" n
 ask_yn INSTALL_CLOUDFLARED "Install Cloudflare Tunnel (cloudflared)?" y
 ask_yn INSTALL_PLAYIT "Install playit agent for Minecraft?" y
 ask_yn INSTALL_WINGS "Download and prepare Wings?" y
@@ -137,7 +163,7 @@ if [ "$INSTALL_THEME" = yes ]; then
 fi
 
 if [ "$INSTALL_BRANDING" = yes ]; then
-  say "Applying draxen branding"
+  say "Applying optional branding"
   PANEL_CID=$(cd panel && docker compose ps -q panel)
   docker exec "$PANEL_CID" mkdir -p /app/public/branding /app/public/favicons
   docker cp branding/logo.png "$PANEL_CID:/app/public/branding/logo.png"
@@ -170,11 +196,11 @@ if [ "$INSTALL_CLOUDFLARED" = yes ]; then
   chmod +x cloudflared
   echo "Run these steps yourself (they need your Cloudflare login):"
   echo "  ./cloudflared tunnel login"
-  echo "  ./cloudflared tunnel create draxen"
-  echo "  ./cloudflared tunnel route dns draxen $PANEL_DOMAIN"
-  echo "  ./cloudflared tunnel route dns draxen $WINGS_DOMAIN"
+  echo "  ./cloudflared tunnel create $TUNNEL_NAME"
+  echo "  ./cloudflared tunnel route dns $TUNNEL_NAME $PANEL_DOMAIN"
+  echo "  ./cloudflared tunnel route dns $TUNNEL_NAME $WINGS_DOMAIN"
   echo "Then write ~/.cloudflared/config.yml from examples/cloudflared-config.example.yml"
-  echo "and run: ./cloudflared tunnel run draxen"
+  echo "and run: ./cloudflared tunnel run $TUNNEL_NAME"
 fi
 
 if [ "$INSTALL_PLAYIT" = yes ]; then

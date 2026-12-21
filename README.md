@@ -1,7 +1,9 @@
-# draxen Panel Installer
+# Panel Installer
+
+**Language / Bahasa:** [English](README.md) | [Bahasa Indonesia](README.id.md)
 
 A practical installer and field guide for running a Minecraft panel that
-looks like draxen, without forking the panel itself.
+uses your own name and domain, without forking the panel itself.
 
 It installs:
 
@@ -11,7 +13,7 @@ It installs:
 - Cloudflare Tunnel, so the panel and Wings get public HTTPS hostnames
   without opening inbound ports on your machine
 - playit, so Minecraft players can join from the internet
-- draxen branding: logo, wordmark, favicon, title, and footer text
+- Optional branding: your logo, wordmark, favicon, title, footer text
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -87,13 +89,13 @@ Cloudflare Tunnel publishes both over HTTPS without inbound ports.
 1. Log in and create a named tunnel:
 
        ./cloudflared tunnel login
-       ./cloudflared tunnel create draxen
+       ./cloudflared tunnel create mypanel
 
 2. Route your two hostnames to the tunnel. This creates the DNS records
    for you, proxied through Cloudflare:
 
-       ./cloudflared tunnel route dns draxen panel.example.com
-       ./cloudflared tunnel route dns draxen wings.example.com
+       ./cloudflared tunnel route dns mypanel panel.example.com
+       ./cloudflared tunnel route dns mypanel wings.example.com
 
 3. Write ~/.cloudflared/config.yml. A template is in
    examples/cloudflared-config.example.yml. The shape is:
@@ -110,7 +112,7 @@ Cloudflare Tunnel publishes both over HTTPS without inbound ports.
 4. Validate and run it:
 
        ./cloudflared tunnel ingress validate
-       ./cloudflared tunnel run draxen
+       ./cloudflared tunnel run mypanel
 
 5. Check both hostnames:
 
@@ -135,7 +137,7 @@ is up:
 
 1. Log in to the panel as admin.
 2. Open the admin area and create a Location, for example short code
-   draxen.
+   mypanel.
 3. Create a Node in that location:
    - FQDN: wings.example.com
    - Communicate over SSL: yes
@@ -270,7 +272,7 @@ is Bedrock-only, a native Bedrock server is simpler and faster.
 | Java | 25565 TCP | playit Java tunnel |
 | MariaDB and Redis | container only | Never publish these |
 
-## Theme and branding
+## Theme and optional branding
 
 ABGameTheme is a real open-source theme, not a CSS paste job. Install
 the .pteroext file from the panel admin Extensions area and activate
@@ -278,7 +280,7 @@ it. Keep its license and attribution in the source. The same goes for
 Pterodactyl itself: rebranding the visible UI is fine, deleting license
 files is not.
 
-draxen branding is deliberately boring: a small script in
+Optional branding is deliberately boring: a small script in
 branding/branding.js replaces visible text, title, logo, and footer,
 plus logo and wordmark images in branding/. Load it from the wrapper
 Blade template before the closing body tag, then clear the view cache:
@@ -425,3 +427,53 @@ anything you want to keep.
   own terms. This installer only downloads their official agents.
 - Minecraft is a trademark of Mojang and Microsoft. This is an
   unofficial community installer, not affiliated with Mojang.
+
+## GitHub Codespaces limits, in plain numbers
+
+Verified from the official GitHub Docs billing page on 2026-12-21:
+https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
+
+GitHub gives personal accounts a monthly included quota. Compute is
+counted in core-hours: one hour on a 4-core machine uses 4 core-hours.
+So the same quota lasts fewer wall-clock hours on a bigger machine.
+
+| Plan | Included compute | Included storage |
+| --- | --- | --- |
+| GitHub Free | 120 core-hours/month | 15 GB-month |
+| GitHub Pro | 180 core-hours/month | 20 GB-month |
+| GitHub Student | Free GitHub Pro while you are a student, plus Pro-level Codespaces access, so plan on the Pro row: 180 core-hours/month | 20 GB-month |
+
+What that means in real hours you can keep a codespace running:
+
+| Machine | Free: 120 core-hours | Pro / Student: 180 core-hours |
+| --- | --- | --- |
+| 2-core | 120 / 2 = 60 hours | 180 / 2 = 90 hours |
+| 4-core | 120 / 4 = 30 hours | 180 / 4 = 45 hours |
+| 8-core | 120 / 8 = 15 hours | 180 / 8 = 22.5 hours |
+| 16-core | 120 / 16 = 7.5 hours | 180 / 16 = 11.25 hours |
+| 32-core | 120 / 32 = 3.75 hours | 180 / 32 = 5.625 hours |
+
+Storage is GB-month, not a simple disk size. Example: keeping 15 GB
+of codespace storage for a whole month uses 15 GB-month. Keeping
+30 GB for half a month also uses about 15 GB-month. Stopped
+codespaces still use storage quota while they exist. Delete codespaces
+you no longer need.
+
+Plain advice for this panel setup:
+
+- 2-core is enough to test the panel and one small Bedrock server.
+- 4-core is the sweet spot for panel + Wings + Bedrock with friends.
+- 8-core and up burn quota fast. Use them for short sessions only.
+- A free 4-core codespace gives about 30 running hours per month.
+  That is roughly 1 hour per day, not a 24/7 server.
+- Student or Pro on 4-core gives about 45 hours per month.
+- If quota runs out and no payment method is on file, usage is blocked
+  until the next billing cycle. Export changes to a branch first.
+- Idle timeout and maximum session length still apply. When the
+  codespace stops, panel, Wings, Minecraft, playit, and cloudflared
+  stop too, and you must start them again after resume.
+
+Student note: the GitHub Student Developer Pack lists free GitHub Pro
+while you are a student and free Pro-level Codespaces access. Check
+your current benefit at https://education.github.com/pack because
+offers can change.
