@@ -1,0 +1,21 @@
+# Secrets and local state. Never commit these.
+.env
+*.env
+admin-credentials.txt
+panel/docker-compose.yml
+wings/config.yml
+wings/volumes/
+wings/logs/
+*.log
+*.sql
+*.zip
+*.tar
+*.tar.gz
+cloudflared
+playit
+abgame.pteroext
+.cloudflared/
+*.json
+!examples/*.json
+backups/
+worlds/

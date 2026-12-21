@@ -1,0 +1,10 @@
+# Example Cloudflare Tunnel config. Copy to ~/.cloudflared/config.yml
+# and replace the tunnel id, credentials path, and hostnames.
+tunnel: YOUR-TUNNEL-ID
+credentials-file: /home/you/.cloudflared/YOUR-TUNNEL-ID.json
+ingress:
+  - hostname: panel.example.com
+    service: http://127.0.0.1:8080
+  - hostname: wings.example.com
+    service: http://127.0.0.1:8081
+  - service: http_status:404

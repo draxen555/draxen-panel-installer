@@ -1,0 +1,25 @@
+# Tested Bedrock server.properties (survival, normal difficulty).
+# Gamerules to run once in the server console:
+#   gamerule keepinventory true
+#   gamerule commandblocksenabled false
+#   gamerule playerssleepingpercentage 0
+server-name=MMA
+gamemode=survival
+difficulty=normal
+max-players=20
+online-mode=false
+allow-list=false
+allow-cheats=false
+level-name=MMA
+server-port=19132
+server-udp-ports=19132
+transport=nethernet
+pvp=false
+view-distance=16
+tick-distance=4
+player-idle-timeout=30
+max-threads=0
+compression-threshold=256
+server-authoritative-movement=server-auth
+correct-player-movement=true
+server-authoritative-block-breaking=true
